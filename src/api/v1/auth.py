@@ -1,6 +1,5 @@
-from fastapi import APIRouter, HTTPException, status, Request
-from pydantic import ValidationError
-
+from fastapi import APIRouter, Request
+import logging
 from src.database.session import supabase
 from schemas.auth import (
     UserRegisterRequest,
@@ -21,7 +20,6 @@ from services.auth_service import (
     request_otp_email,
 )
 from middleware.rate_limit import rate_limit_middleware
-import logging
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["Authentication"])

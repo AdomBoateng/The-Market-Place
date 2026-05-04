@@ -27,7 +27,6 @@ from services.marketplace_service import (
 )
 from services.permission_service import PermissionService
 from middleware.rate_limit import rate_limit_middleware
-from middleware.permissions import verify_user_has_permission
 from core.jwt import verify_token
 import logging
 
@@ -50,8 +49,6 @@ def get_current_user(token: Optional[str] = None):
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid token payload",
             )
-
-        from models.user import User
 
         result = (
             supabase.client.table("users")
@@ -239,17 +236,20 @@ async def get_marketplace_members_endpoint(
     request: Request,
     marketplace_id: int,
     current_user: dict = Depends(get_current_user),
+    limit: int = 10,
+    offset: int = 0,
 ):
     rate_limit_middleware(request, "get_marketplace_members")
-
+ 
     try:
         result = await get_marketplace_members(
-            supabase.client, current_user["id"], marketplace_id
+            supabase.client, current_user["id"], marketplace_id, limit=limit, offset=offset
         )
         return result
     except Exception as e:
         logger.error(f"Get marketplace members failed: {str(e)}")
         raise
+
 
 
 @router.post("/{marketplace_id}/ban", status_code=status.HTTP_204_NO_CONTENT)

@@ -27,6 +27,7 @@ from services.otp_service import (
     verify_otp,
     verify_email_otp,
 )
+from core.jwt import create_access_token, create_refresh_token
 
 
 def create_password_reset_token(email: str) -> str:
@@ -93,7 +94,7 @@ async def register_user(supabase, request: UserRegisterRequest) -> Dict[str, Any
     send_otp_via_sms(request.phone_number)
     send_otp_via_email(request.email)
 
-    from datetime import datetime
+    from datetime import datetime, timedelta
 
     user_result = {
         "id": user["id"],
@@ -112,9 +113,12 @@ async def register_user(supabase, request: UserRegisterRequest) -> Dict[str, Any
         else datetime.now().isoformat(),
     }
 
-    access_token = get_password_hash(request.password)
-    refresh_token = get_password_hash(
-        request.password + str(datetime.now().timestamp())
+    access_token = create_access_token(
+        data={"sub": user["id"]},
+        expires_delta=timedelta(minutes=settings.access_token_expiry_minutes),
+    )
+    refresh_token = create_refresh_token(
+        data={"sub": user["id"]},
     )
 
     return {
@@ -165,9 +169,14 @@ async def login_user(supabase, request: UserLoginRequest) -> Dict[str, Any]:
         else datetime.now().isoformat(),
     }
 
-    access_token = get_password_hash(request.password)
-    refresh_token = get_password_hash(
-        request.password + str(datetime.now().timestamp())
+    from datetime import timedelta
+
+    access_token = create_access_token(
+        data={"sub": user["id"]},
+        expires_delta=timedelta(minutes=settings.access_token_expiry_minutes),
+    )
+    refresh_token = create_refresh_token(
+        data={"sub": user["id"]},
     )
 
     return {

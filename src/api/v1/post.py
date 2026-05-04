@@ -9,7 +9,6 @@ from schemas.post import (
     OrderCreateRequest,
     OrderResponse,
     OrderListResponse,
-    OrderOwnerViewResponse,
     SalePostCloseResponse,
     PostUpdateRequest,
     OrderVisibilitySummaryRequest,
@@ -108,17 +107,20 @@ async def get_posts(
     request: Request,
     marketplace_id: int,
     current_user: dict = Depends(get_current_user),
+    limit: int = 10,
+    offset: int = 0,
 ):
     rate_limit_middleware(request, "get_posts")
-
+ 
     try:
         result = await get_sale_posts(
-            supabase.client, current_user["id"], marketplace_id
+            supabase.client, current_user["id"], marketplace_id, limit=limit, offset=offset
         )
         return result
     except Exception as e:
         logger.error(f"Get posts failed: {str(e)}")
         raise
+
 
 
 @router.get("/{post_id}", response_model=SalePostResponse)
@@ -215,15 +217,20 @@ async def get_orders(
     request: Request,
     post_id: int,
     current_user: dict = Depends(get_current_user),
+    limit: int = 10,
+    offset: int = 0,
 ):
     rate_limit_middleware(request, "get_orders")
-
+ 
     try:
-        result = await get_orders(supabase.client, current_user["id"], post_id)
+        result = await get_orders(
+            supabase.client, current_user["id"], post_id, limit=limit, offset=offset
+        )
         return result
     except Exception as e:
         logger.error(f"Get orders failed: {str(e)}")
         raise
+
 
 
 @router.get("/{post_id}/orders/owner-view", response_model=OrderListResponse)
@@ -231,17 +238,20 @@ async def get_orders_owner_view_endpoint(
     request: Request,
     post_id: int,
     current_user: dict = Depends(get_current_user),
+    limit: int = 10,
+    offset: int = 0,
 ):
     rate_limit_middleware(request, "get_orders_owner_view")
-
+ 
     try:
         result = await get_orders_owner_view(
-            supabase.client, current_user["id"], post_id
+            supabase.client, current_user["id"], post_id, limit=limit, offset=offset
         )
         return result
     except Exception as e:
         logger.error(f"Get orders (owner view) failed: {str(e)}")
         raise
+
 
 
 @router.patch("/orders/{order_id}/status", response_model=OrderResponse)
@@ -270,19 +280,22 @@ async def get_orders_with_visibility_summary(
     post_id: int,
     visibility: str = "public",
     current_user: dict = Depends(get_current_user),
+    limit: int = 10,
+    offset: int = 0,
 ):
     rate_limit_middleware(request, "get_orders_visibility_summary")
-
+ 
     try:
         from services.post_service import get_orders
-
+ 
         result = await get_orders(
-            supabase.client, current_user["id"], post_id, visibility
+            supabase.client, current_user["id"], post_id, visibility, limit=limit, offset=offset
         )
         return result
     except Exception as e:
         logger.error(f"Get orders with visibility summary failed: {str(e)}")
         raise
+
 
 
 @router.post("/{post_id}/summary/generate", response_model=OrderSummaryResponse)

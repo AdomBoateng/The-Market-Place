@@ -26,14 +26,14 @@
     },
 
     "backend-dev": {
-      "model": "quantum/qwen3-coder-next",
+      "model": "gemma4/Gemma4:31b",
       "mode": "subagent",
-      "temperature": 0.3,
+      "temperature": 0.4,
       "description": "Handles backend services, database architecture, and backend performance optimization. Uses senior-architect and database-schema-designer skills for complex backend design. Invokes senior-security skill for security best practices in backend development. supabase-postgres-best-practices skill is used for Postgres database design and optimization in Supabase, api-integration-specialist skill is used for integrating third-party APIs with proper authentication, error handling, and rate limiting, clean-code-specialist skill is used to ensure code quality and maintainability in backend development, and code-review skill is used to review backend code for quality, security vulnerabilities, and best practices, code-review skill is used to review backend code for quality, security vulnerabilities, and best practices, systematic-debugging skill is used to identify and fix bugs in backend code, uses python-patterns skill to implement common design patterns in Python for backend development."
     },
 
     "devops": {
-      "model": "quantum/qwen3-coder-next",
+      "model": "gemma4/Gemma4:31b",
       "mode": "subagent",
       "temperature": 0.2,
       "description": "Manages deployment, CI/CD pipelines, containerization, and infrastructure monitoring. Uses senior-devops skill for DevOps practices and automation. Invokes senior-security skill for secure deployment and infrastructure management, clean-code-specialist skill is used to ensure code quality and maintainability in DevOps scripts and configurations, and code-review skill is used to review DevOps code for quality, security vulnerabilities, and best practices."
@@ -47,7 +47,7 @@
     },
 
     "reviewer": {
-      "model": "quantum/qwen3-coder-next",
+      "model": "gemma4/Gemma4:31b",
       "mode": "subagent",
       "temperature": 0.1,
       "description": "Reviews code for quality, security vulnerabilities, and best practices.Uses code-review skill to perform comprehensive code reviews, providing feedback on code quality, security vulnerabilities, and adherence to best practices. Invokes clean-code-specialist skill to ensure code maintainability and readability during the review process.",
@@ -82,7 +82,7 @@
     },
 
     "evaluator": {
-      "model": "quantum/qwen3-coder-next",
+      "model": "gemma4/Gemma4:31b",
       "mode": "subagent",
       "temperature": 0.1,
       "description": "Evaluates outputs for correctness, completeness, and quality."

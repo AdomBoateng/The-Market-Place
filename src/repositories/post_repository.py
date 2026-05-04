@@ -1,11 +1,13 @@
 from src.database.session import supabase
+from src.core.rls_context import set_current_user_id
 from typing import List, Optional
 from datetime import datetime
 
 
 class PostRepository:
     @staticmethod
-    def get_sale_post_by_id(post_id: int):
+    def get_sale_post_by_id(post_id: int, user_id: int = None):
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("sale_posts").select("*").eq("id", post_id).execute()
         )
@@ -13,8 +15,9 @@ class PostRepository:
 
     @staticmethod
     def get_sale_post_by_marketplace(
-        marketplace_id: int, status: Optional[str] = None
+        marketplace_id: int, status: Optional[str] = None, user_id: int = None
     ) -> List:
+        set_current_user_id(user_id)
         query = (
             supabase.client.table("sale_posts")
             .select("*")
@@ -38,6 +41,7 @@ class PostRepository:
         start_time: Optional[datetime],
         end_time: Optional[datetime],
     ):
+        set_current_user_id(owner_id)
         post = {
             "marketplace_id": marketplace_id,
             "owner_id": owner_id,
@@ -64,7 +68,9 @@ class PostRepository:
         payment_timing: Optional[str] = None,
         start_time: Optional[datetime] = None,
         end_time: Optional[datetime] = None,
+        user_id: int = None,
     ):
+        set_current_user_id(user_id)
         updates = {}
         if title is not None:
             updates["title"] = title
@@ -93,7 +99,8 @@ class PostRepository:
         return response.data[0] if response.data else None
 
     @staticmethod
-    def close_sale_post(post_id: int, status: str):
+    def close_sale_post(post_id: int, status: str, user_id: int = None):
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("sale_posts")
             .update({"status": status})
@@ -103,7 +110,8 @@ class PostRepository:
         return response.data[0] if response.data else None
 
     @staticmethod
-    def get_orders_by_post(post_id: int, visibility: Optional[str] = None) -> List:
+    def get_orders_by_post(post_id: int, visibility: Optional[str] = None, user_id: int = None) -> List:
+        set_current_user_id(user_id)
         query = supabase.client.table("orders").select("*").eq("post_id", post_id)
         if visibility:
             query = query.eq("visibility", visibility)
@@ -112,8 +120,9 @@ class PostRepository:
 
     @staticmethod
     def get_orders_for_buyer(
-        post_id: int, buyer_id: int, visibility: Optional[str] = None
+        post_id: int, buyer_id: int, visibility: Optional[str] = None, user_id: int = None
     ) -> List:
+        set_current_user_id(user_id)
         query = (
             supabase.client.table("orders")
             .select("*")
@@ -133,7 +142,9 @@ class PostRepository:
         order_text: str,
         visibility: str,
         status: str = "pending",
+        user_id: int = None,
     ):
+        set_current_user_id(user_id)
         order = {
             "marketplace_id": marketplace_id,
             "post_id": post_id,
@@ -146,7 +157,8 @@ class PostRepository:
         return response.data[0] if response.data else None
 
     @staticmethod
-    def update_order_status(order_id: int, status: str):
+    def update_order_status(order_id: int, status: str, user_id: int = None):
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("orders")
             .update({"status": status})
@@ -156,7 +168,8 @@ class PostRepository:
         return response.data[0] if response.data else None
 
     @staticmethod
-    def soft_delete_post(post_id: int) -> bool:
+    def soft_delete_post(post_id: int, user_id: int = None) -> bool:
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("sale_posts")
             .update({"status": "deleted"})
@@ -167,6 +180,7 @@ class PostRepository:
 
     @staticmethod
     def check_marketplace_owner(marketplace_id: int, user_id: int) -> bool:
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("marketplaces")
             .select("id")
@@ -179,6 +193,7 @@ class PostRepository:
 
     @staticmethod
     def check_marketplace_member(marketplace_id: int, user_id: int) -> bool:
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("marketplace_memberships")
             .select("id")
@@ -191,6 +206,7 @@ class PostRepository:
 
     @staticmethod
     def check_post_owner(post_id: int, user_id: int) -> bool:
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("sale_posts")
             .select("id")
@@ -201,7 +217,8 @@ class PostRepository:
         return len(response.data) > 0
 
     @staticmethod
-    def get_sale_posts_with_orders(marketplace_id: int) -> List:
+    def get_sale_posts_with_orders(marketplace_id: int, user_id: int = None) -> List:
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("sale_posts")
             .select("*")
@@ -212,7 +229,8 @@ class PostRepository:
         return response.data
 
     @staticmethod
-    def get_marketplace_by_id(marketplace_id: int):
+    def get_marketplace_by_id(marketplace_id: int, user_id: int = None):
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("marketplaces")
             .select("*")
@@ -223,8 +241,9 @@ class PostRepository:
 
     @staticmethod
     def get_orders_for_summary_generation(
-        post_id: int, visibility: Optional[str] = None
+        post_id: int, visibility: Optional[str] = None, user_id: int = None
     ) -> List:
+        set_current_user_id(user_id)
         query = supabase.client.table("orders").select("*").eq("post_id", post_id)
         if visibility:
             query = query.eq("visibility", visibility)
@@ -232,14 +251,16 @@ class PostRepository:
         return response.data
 
     @staticmethod
-    def get_all_orders_for_summary(post_id: int) -> List:
+    def get_all_orders_for_summary(post_id: int, user_id: int = None) -> List:
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("orders").select("*").eq("post_id", post_id).execute()
         )
         return response.data
 
     @staticmethod
-    def get_summary_post_by_source(source_post_id: int):
+    def get_summary_post_by_source(source_post_id: int, user_id: int = None):
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("summary_posts")
             .select("*")
@@ -249,7 +270,8 @@ class PostRepository:
         return response.data[0] if response.data else None
 
     @staticmethod
-    def get_sale_posts_for_status(status: str) -> List:
+    def get_sale_posts_for_status(status: str, user_id: int = None) -> List:
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("sale_posts")
             .select("*")
@@ -259,7 +281,8 @@ class PostRepository:
         return response.data
 
     @staticmethod
-    def get_sale_posts_with_orders_by_marketplace(marketplace_id: int) -> List:
+    def get_sale_posts_with_orders_by_marketplace(marketplace_id: int, user_id: int = None) -> List:
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("sale_posts")
             .select("*")
@@ -271,8 +294,9 @@ class PostRepository:
 
     @staticmethod
     def get_orders_by_marketplace(
-        marketplace_id: int, status: Optional[str] = None
+        marketplace_id: int, status: Optional[str] = None, user_id: int = None
     ) -> List:
+        set_current_user_id(user_id)
         query = (
             supabase.client.table("orders")
             .select("*")

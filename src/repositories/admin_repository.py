@@ -1,24 +1,28 @@
 from src.database.session import supabase
+from src.core.rls_context import set_current_user_id
 from typing import Optional
 
 
 class AdminRepository:
     @staticmethod
-    def get_admin_by_email(email: str):
+    def get_admin_by_email(email: str, user_id: int = None):
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("admins").select("*").eq("email", email).execute()
         )
         return response.data[0] if response.data else None
 
     @staticmethod
-    def get_admin_by_id(admin_id: int):
+    def get_admin_by_id(admin_id: int, user_id: int = None):
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("admins").select("*").eq("id", admin_id).execute()
         )
         return response.data[0] if response.data else None
 
     @staticmethod
-    def create_admin(admin_data):
+    def create_admin(admin_data, user_id: int = None):
+        set_current_user_id(user_id)
         admin = {
             "name": admin_data.name,
             "email": admin_data.email,
@@ -29,7 +33,8 @@ class AdminRepository:
         return response.data[0] if response.data else None
 
     @staticmethod
-    def get_all_admins() -> list:
+    def get_all_admins(user_id: int = None) -> list:
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("admins")
             .select("*")
@@ -39,7 +44,8 @@ class AdminRepository:
         return response.data
 
     @staticmethod
-    def suspend_admin(admin_id: int, suspend: bool):
+    def suspend_admin(admin_id: int, suspend: bool, user_id: int = None):
+        set_current_user_id(user_id)
         status = "suspended" if suspend else "active"
         response = (
             supabase.client.table("admins")
@@ -50,7 +56,8 @@ class AdminRepository:
         return response.data[0] if response.data else None
 
     @staticmethod
-    def get_all_users() -> list:
+    def get_all_users(user_id: int = None) -> list:
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("users")
             .select("*")
@@ -60,14 +67,16 @@ class AdminRepository:
         return response.data
 
     @staticmethod
-    def get_user_by_id(user_id: int):
+    def get_user_by_id(user_id: int, user_id_as_param: int = None):
+        set_current_user_id(user_id_as_param)
         response = (
             supabase.client.table("users").select("*").eq("id", user_id).execute()
         )
         return response.data[0] if response.data else None
 
     @staticmethod
-    def suspend_user(user_id: int, suspend: bool):
+    def suspend_user(user_id: int, suspend: bool, user_id_as_param: int = None):
+        set_current_user_id(user_id_as_param)
         status = "suspended" if suspend else "active"
         response = (
             supabase.client.table("users")
@@ -78,7 +87,8 @@ class AdminRepository:
         return response.data[0] if response.data else None
 
     @staticmethod
-    def get_all_marketplaces() -> list:
+    def get_all_marketplaces(user_id: int = None) -> list:
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("marketplaces")
             .select("*")
@@ -88,7 +98,8 @@ class AdminRepository:
         return response.data
 
     @staticmethod
-    def get_marketplace_by_id(marketplace_id: int):
+    def get_marketplace_by_id(marketplace_id: int, user_id: int = None):
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("marketplaces")
             .select("*")
@@ -98,7 +109,8 @@ class AdminRepository:
         return response.data[0] if response.data else None
 
     @staticmethod
-    def deactivate_marketplace(marketplace_id: int, deactivate: bool):
+    def deactivate_marketplace(marketplace_id: int, deactivate: bool, user_id: int = None):
+        set_current_user_id(user_id)
         status = "suspended" if deactivate else "active"
         response = (
             supabase.client.table("marketplaces")
@@ -109,7 +121,8 @@ class AdminRepository:
         return response.data[0] if response.data else None
 
     @staticmethod
-    def get_marketplace_members(marketplace_id: int) -> list:
+    def get_marketplace_members(marketplace_id: int, user_id: int = None) -> list:
+        set_current_user_id(user_id)
         response = (
             supabase.client.table("marketplace_memberships")
             .select("users:marketplace_id(id, full_name, email, phone_number)")
@@ -128,7 +141,9 @@ class AdminRepository:
         end_date: str = None,
         page: int = 1,
         page_size: int = 50,
+        user_id: int = None,
     ) -> list:
+        set_current_user_id(user_id)
         query = (
             supabase.client.table("audit_logs")
             .select("*")
@@ -157,7 +172,9 @@ class AdminRepository:
         action: str = None,
         start_date: str = None,
         end_date: str = None,
+        user_id: int = None,
     ) -> int:
+        set_current_user_id(user_id)
         query = supabase.client.table("audit_logs").select("*", count="exact")
 
         if actor_type:
@@ -174,7 +191,8 @@ class AdminRepository:
         return query.execute().count or 0
 
     @staticmethod
-    def get_dashboard_metrics() -> dict:
+    def get_dashboard_metrics(user_id: int = None) -> dict:
+        set_current_user_id(user_id)
         total_users = (
             supabase.client.table("users").select("id", count="exact").execute()
         )

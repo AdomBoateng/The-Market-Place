@@ -22,8 +22,11 @@ class Settings(BaseSettings):
     refresh_token_expiry_days: int = Field(default=7)
 
     bcrypt_rounds: int = Field(default=12)
-
+ 
+    redis_url: str = Field(default="redis://localhost:6379/0")
+ 
     rate_limit_requests: int = Field(default=100)
+
     rate_limit_window_seconds: int = Field(default=300)
 
     otp_expiry_minutes: int = Field(default=10)
@@ -37,6 +40,7 @@ class Settings(BaseSettings):
     allowed_image_types: list = Field(
         default=["image/jpeg", "image/png", "image/gif", "image/webp"]
     )
+    cors_origins: list = Field(default=[])
 
 
 settings = Settings()

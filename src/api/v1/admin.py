@@ -1,14 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 import logging
+from middleware.admin_auth import get_current_admin
+from middleware.rate_limit import rate_limit_middleware
 from schemas.admin import (
-    AdminLoginRequest,
     AdminRegisterRequest,
     SuspendUserRequest,
     DeactivateMarketplaceRequest,
     AuditLogFilter,
 )
 from services.admin_service import (
-    admin_login,
     admin_register,
     get_all_admins,
     suspend_admin,
@@ -26,8 +26,6 @@ from services.admin_service import (
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
-from middleware.admin_auth import get_current_admin
-from middleware.rate_limit import rate_limit_middleware
 
 @router.get("/reports")
 async def get_reports_endpoint(
@@ -77,15 +75,18 @@ async def register(
 async def list_users(
     request: Request,
     current_admin: dict = Depends(get_current_admin),
+    limit: int = 10,
+    offset: int = 0,
 ):
     rate_limit_middleware(request, "list_users")
-
+ 
     try:
-        users = await get_all_users()
+        users = await get_all_users(limit=limit, offset=offset)
         return {"users": users, "total": len(users)}
     except Exception as e:
         logger.error(f"Failed to list users: {str(e)}")
         raise
+
 
 @router.get("/users/{user_id}")
 async def get_user(
@@ -126,15 +127,18 @@ async def suspend_user_endpoint(
 async def list_marketplaces(
     request: Request,
     current_admin: dict = Depends(get_current_admin),
+    limit: int = 10,
+    offset: int = 0,
 ):
     rate_limit_middleware(request, "list_marketplaces")
-
+ 
     try:
-        marketplaces = await get_all_marketplaces()
+        marketplaces = await get_all_marketplaces(limit=limit, offset=offset)
         return {"marketplaces": marketplaces, "total": len(marketplaces)}
     except Exception as e:
         logger.error(f"Failed to list marketplaces: {str(e)}")
         raise
+
 
 @router.get("/marketplaces/{marketplace_id}")
 async def get_marketplace(
@@ -209,15 +213,18 @@ async def get_audit_logs_endpoint(
 async def list_admins(
     request: Request,
     current_admin: dict = Depends(get_current_admin),
+    limit: int = 10,
+    offset: int = 0,
 ):
     rate_limit_middleware(request, "list_admins")
-
+ 
     try:
-        admins = await get_all_admins()
+        admins = await get_all_admins(limit=limit, offset=offset)
         return {"admins": admins, "total": len(admins)}
     except Exception as e:
         logger.error(f"Failed to list admins: {str(e)}")
         raise
+
 
 @router.post("/admins/{admin_id}/suspend")
 async def suspend_admin_endpoint(
